@@ -481,8 +481,8 @@ button{font:inherit}
             <button class="btn" type="button" id="copyEmailBtn" data-i18n="copyEmail">Copiar correo</button>
             <a class="btn" href="https://github.com/AgustinOrellana" target="_blank" rel="noreferrer">GitHub ↗</a>
             <a class="btn" id="linkedinBtn" href="https://www.linkedin.com/in/agustin-orellana-val-14a202378/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            <!-- [CONTROL MANUAL] Sube cv_agustin_orellana_val.pdf a la raiz de GitHub para que descargue directo -->
-            <a class="btn" id="cvLink" href="CV_EN.pdf" download="CV.pdf" data-i18n="downloadCV">Descargar CV ↓</a>
+            <!-- [CONTROL MANUAL] Sube CV.pdf y CV_EN.pdf a la raiz de GitHub para que descargue segun idioma -->
+            <a class="btn" id="cvLink" href="CV.pdf" target="_blank" rel="noopener noreferrer" download="CV.pdf" data-i18n="downloadCV">Descargar CV ↓</a>
           </div>
           <div class="copy-msg" id="copyMsg" aria-live="polite"></div>
         </div>
@@ -549,6 +549,12 @@ button{font:inherit}
 
 <script>
 const CONTACT_EMAIL = "aorellanaval@gmail.com";
+
+// [CONTROL MANUAL] Archivos de CV en la raiz de GitHub segun idioma activo
+const cvFiles = {
+  es: { href: "CV.pdf", download: "CV.pdf" },
+  en: { href: "CV_EN.pdf", download: "CV_EN.pdf" }
+};
 
 // [CONTROL MANUAL] Colores y resplandor de cada frecuencia del radar
 const themes = {
@@ -863,6 +869,11 @@ function setLang(next) {
     const key = el.dataset.i18n;
     if (copy[lang][key]) el.innerHTML = copy[lang][key];
   });
+  const cvLink = document.getElementById("cvLink");
+  if (cvLink) {
+    cvLink.href = cvFiles[lang].href;
+    cvLink.setAttribute("download", cvFiles[lang].download);
+  }
   renderProjects();
 }
 
@@ -890,7 +901,7 @@ document.addEventListener("keydown", e => {
 });
 document.getElementById("printCvBtn").addEventListener("click", () => window.print());
 
-renderProjects();
+setLang("es");
 </script>
 </body>
 </html>
