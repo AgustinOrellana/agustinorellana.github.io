@@ -7,12 +7,12 @@
 <title>Agustín Orellana Val — Unity / C# Developer</title>
 <style>
 :root{
-  --bg:#06070a;
-  --panel:#0e1017;
-  --panel2:#151822;
+  --bg:#000000;
+  --panel:#000000;
+  --panel2:#050507;
   --text:#f4f5fb;
   --muted:#a5a9bb;
-  --line:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.14);
   --violet:#a78bfa;
   --green:#34d399;
   --yellow:#facc15;
@@ -25,7 +25,7 @@
 html{scroll-behavior:smooth}
 body{
   margin:0;
-  background:var(--bg);
+  background:#000000;
   color:var(--text);
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   line-height:1.6;
@@ -36,24 +36,8 @@ a{color:inherit;text-decoration:none}
 button{font:inherit}
 .wrap{width:min(var(--max),calc(100% - 44px));margin:auto;position:relative;z-index:2}
 
-/* Fondo de radar estilo EchoMaze */
-.radar-bg{
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-  overflow:hidden;
-  background:radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 58%);
-  transition:background .6s ease;
-}
-.radar-grid{
-  position:absolute;
-  inset:0;
-  background-image:
-    radial-gradient(circle at 50% 45%, transparent 18%, rgba(255,255,255,.03) 18.2%, transparent 18.5%),
-    radial-gradient(circle at 50% 45%, transparent 34%, rgba(255,255,255,.025) 34.2%, transparent 34.5%),
-    radial-gradient(circle at 50% 45%, transparent 50%, rgba(255,255,255,.02) 50.2%, transparent 50.5%);
-}
+/* Pulso expansivo sobre negro */
+.radar-bg{display:none}
 .sonar-ring{
   position:fixed;
   width:24px;
@@ -78,12 +62,11 @@ button{font:inherit}
   position:sticky;
   top:0;
   z-index:20;
-  background:rgba(6,7,10,.82);
-  backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line);
+  background:#000000;
+  border-bottom:1px solid rgba(255,255,255,.08);
 }
 .nav{
-  height:76px;
+  height:72px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -98,51 +81,40 @@ button{font:inherit}
   gap:8px;
 }
 .brand span{color:var(--accent);transition:color .4s ease}
-.brand small{
-  font-size:.66rem;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:var(--muted);
-  font-weight:700;
-}
+.brand small{display:none}
+.nav-controls{display:flex;align-items:center;gap:10px}
 .lang{
   border:1px solid var(--line);
-  background:var(--panel);
+  background:#000000;
   color:white;
   border-radius:999px;
   padding:8px 14px;
   cursor:pointer;
   font-weight:700;
+  font-size:.82rem;
   transition:.2s;
 }
 .lang:hover{border-color:var(--accent)}
+.lang.muted{color:var(--muted)}
 
-/* Hero / Consola de radar */
+/* Encabezado minimalista sobre negro */
 .console-hero{
-  padding:54px 0 34px;
+  min-height:calc(100vh - 72px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:48px 0 64px;
   text-align:center;
 }
-.eyebrow{
-  color:var(--accent);
-  font-size:.76rem;
-  letter-spacing:.2em;
-  text-transform:uppercase;
-  font-weight:800;
-  transition:color .4s ease;
-}
+.eyebrow{display:none}
 .console-hero h1{
-  font-size:clamp(2.4rem,5.4vw,4.5rem);
+  font-size:clamp(2.5rem,5.6vw,4.7rem);
   line-height:1.02;
   letter-spacing:-.065em;
-  margin:14px 0 12px;
+  margin:0 0 38px;
 }
 .console-hero h1 span{color:var(--accent);transition:color .4s ease}
-.console-sub{
-  color:var(--muted);
-  max-width:600px;
-  margin:0 auto 28px;
-  font-size:1rem;
-}
+.console-sub{display:none}
 
 /* 4 Botones de radar */
 .radar-controls{
@@ -151,17 +123,18 @@ button{font:inherit}
   gap:14px;
   max-width:860px;
   margin:0 auto;
+  width:100%;
 }
 .radar-btn{
   position:relative;
-  background:rgba(14,16,23,.88);
+  background:#000000;
   border:1px solid var(--line);
   border-radius:16px;
   padding:16px 14px;
   color:var(--text);
   cursor:pointer;
   text-align:left;
-  transition:transform .2s, border-color .35s, box-shadow .35s, background .35s;
+  transition:transform .2s, border-color .35s, box-shadow .35s;
 }
 .radar-btn:hover{transform:translateY(-3px)}
 .radar-btn .dot{
@@ -178,30 +151,24 @@ button{font:inherit}
   font-size:.95rem;
   letter-spacing:-.02em;
 }
-.radar-btn small{
-  display:block;
-  color:var(--muted);
-  font-size:.74rem;
-  margin-top:4px;
-}
+.radar-btn small{display:none}
 .radar-btn[data-mode="about"]{color:var(--violet)}
 .radar-btn[data-mode="projects"]{color:var(--green)}
 .radar-btn[data-mode="process"]{color:var(--yellow)}
 .radar-btn[data-mode="contact"]{color:var(--red)}
 .radar-btn.active{
-  background:rgba(21,24,34,.96);
   border-color:currentColor;
   box-shadow:0 0 28px color-mix(in srgb, currentColor 28%, transparent);
 }
-.radar-btn strong,.radar-btn small{color:var(--text)}
-.radar-btn small{color:var(--muted)}
+.radar-btn strong{color:var(--text)}
 .radar-btn .dot{background:currentColor}
 
-/* Paneles que se revelan con la onda */
+/* Escenario oculto hasta pulsar una frecuencia */
 .stage{
-  padding:24px 0 88px;
-  min-height:420px;
+  display:none;
+  padding:16px 0 96px;
 }
+.stage.open{display:block}
 .mode-panel{
   display:none;
   opacity:0;
@@ -223,7 +190,7 @@ button{font:inherit}
   gap:24px;
   margin-bottom:28px;
   padding-bottom:16px;
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid rgba(255,255,255,.08);
 }
 .kicker{
   color:var(--accent);
@@ -249,14 +216,14 @@ button{font:inherit}
   border-radius:10px;
   font-weight:800;
   border:1px solid var(--line);
-  background:transparent;
+  background:#000000;
   color:var(--text);
   cursor:pointer;
   transition:.2s;
 }
 .btn.primary{
   background:var(--accent);
-  color:#06070a;
+  color:#000000;
   border:0;
   box-shadow:0 10px 30px var(--accent-glow);
 }
@@ -266,9 +233,9 @@ button{font:inherit}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .about-card,.skill-card{
   padding:28px;
-  border:1px solid color-mix(in srgb, var(--violet) 32%, var(--line));
+  border:1px solid rgba(255,255,255,.1);
   border-radius:18px;
-  background:rgba(14,16,23,.84);
+  background:#000000;
 }
 .about-card p{color:var(--muted)}
 .about-card p:first-of-type{font-size:1.06rem;color:#e6e8f2}
@@ -276,8 +243,8 @@ button{font:inherit}
 .skill{
   padding:14px;
   border-radius:12px;
-  background:var(--panel2);
-  border:1px solid var(--line);
+  background:#000000;
+  border:1px solid rgba(255,255,255,.1);
 }
 .skill strong{display:block}
 .skill small{color:var(--muted)}
@@ -285,8 +252,8 @@ button{font:inherit}
 /* Proyectos */
 .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
 .project{
-  background:rgba(14,16,23,.88);
-  border:1px solid color-mix(in srgb, var(--green) 28%, var(--line));
+  background:#000000;
+  border:1px solid rgba(255,255,255,.1);
   border-radius:18px;
   overflow:hidden;
   transition:.25s;
@@ -295,15 +262,15 @@ button{font:inherit}
   flex-direction:column;
 }
 .project:hover{transform:translateY(-5px);border-color:var(--green)}
-.thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-bottom:1px solid var(--line)}
+.thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.1)}
 .thumb iframe{width:100%;height:100%;border:0;display:block}
 .project-body{padding:22px;display:flex;flex-direction:column;flex:1}
 .tag{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800}
 .project h3{font-size:1.35rem;letter-spacing:-.035em;margin:8px 0 12px}
 .project-notes{display:grid;gap:8px;margin:0 0 18px;flex:1;font-size:.86rem;color:var(--muted)}
-.project-notes div{padding:9px 11px;border-radius:10px;background:rgba(6,7,10,.55);border:1px solid var(--line)}
+.project-notes div{padding:9px 11px;border-radius:10px;background:#000000;border:1px solid rgba(255,255,255,.08)}
 .project-notes b{color:var(--text);font-weight:700}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c6c9d5;font-size:.8rem;padding-top:12px;border-top:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c6c9d5;font-size:.8rem;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
 .meta b{color:var(--green)}
 .note{font-size:.78rem;color:#85899b;margin-top:20px}
 
@@ -312,10 +279,10 @@ button{font:inherit}
 .step{
   padding:26px;
   border-top:2px solid var(--yellow);
-  border-right:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-  border-left:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(250,204,21,.08),rgba(14,16,23,.85));
+  border-right:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.1);
+  border-left:1px solid rgba(255,255,255,.1);
+  background:#000000;
   border-radius:14px;
 }
 .step b{color:var(--yellow);font-size:.75rem;letter-spacing:.14em}
@@ -329,31 +296,30 @@ button{font:inherit}
   align-items:center;
   gap:36px;
   padding:48px;
-  border:1px solid color-mix(in srgb, var(--red) 38%, var(--line));
+  border:1px solid rgba(255,255,255,.12);
   border-radius:24px;
-  background:radial-gradient(ellipse at 100% 0%,rgba(248,113,113,.13),transparent 45%),rgba(14,16,23,.88);
+  background:#000000;
 }
 .contact h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.06em;margin:8px 0}
 .contact p{color:var(--muted);max-width:620px}
 .contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-.contact-aside{padding:24px;border-radius:18px;background:rgba(6,7,10,.6);border:1px solid var(--line)}
+.contact-aside{padding:24px;border-radius:18px;background:#000000;border:1px solid rgba(255,255,255,.1)}
 .contact-aside small{display:block;color:var(--red);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
 .contact-aside strong{display:block;margin-top:8px;font-size:1.05rem}
 .contact-aside p{margin:8px 0 0;font-size:.88rem}
 .copy-msg{color:var(--red);font-size:.82rem;margin-top:10px;min-height:1.2em}
 
-.footer{padding:26px 0;color:var(--muted);border-top:1px solid var(--line);font-size:.82rem;position:relative;z-index:2}
-.footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer{display:none}
 
 /* Modal CV */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
 .modal-backdrop.open{display:flex}
-.modal-box{width:min(820px,100%);max-height:90vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px;position:relative;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.modal-box{width:min(820px,100%);max-height:90vh;overflow-y:auto;background:#000000;border:1px solid var(--line);border-radius:20px;padding:30px;position:relative;box-shadow:0 30px 90px rgba(0,0,0,.75)}
 .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .modal-head h2{margin:0;font-size:1.6rem;letter-spacing:-.04em}
 .modal-head p{margin:4px 0 0;color:var(--violet);font-size:.86rem;font-weight:700}
 .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.close-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}
+.close-btn{background:#000000;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}
 .cv-sec{margin-top:20px}
 .cv-sec h3{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:0 0 8px}
 .cv-sec p,.cv-sec li{color:var(--muted);font-size:.9rem;margin:0 0 6px}
@@ -378,9 +344,8 @@ button{font:inherit}
 @media(max-width:580px){
   .wrap{width:min(100% - 30px,var(--max))}
   .nav{height:66px}
-  .brand small{display:none}
-  .console-hero{padding:38px 0 24px}
-  .radar-btn{padding:13px 12px}
+  .console-hero{padding:38px 0 48px}
+  .radar-btn{padding:14px 12px}
   .contact{padding:28px 22px}
   .skill-list{grid-template-columns:1fr 1fr}
   .modal-box{padding:22px}
@@ -393,7 +358,10 @@ button{font:inherit}
 <header class="topbar">
   <div class="wrap nav">
     <a class="brand" href="#top">AOV<span>.</span> <small>Echo Signal</small></a>
-    <button class="lang" id="langBtn" aria-label="Change language">EN</button>
+    <div class="nav-controls">
+      <button class="lang" id="soundBtn" type="button" aria-label="Toggle sound">Audio: ON</button>
+      <button class="lang" id="langBtn" type="button" aria-label="Change language">EN</button>
+    </div>
   </div>
 </header>
 
@@ -404,7 +372,7 @@ button{font:inherit}
     <p class="console-sub" data-i18n="heroLead">Soy Agustín Orellana Val, Unity/C# Developer. Elige una frecuencia abajo para revelar cada capa del portafolio.</p>
 
     <div class="radar-controls" role="tablist" aria-label="Frecuencias del portafolio">
-      <button class="radar-btn active" type="button" data-mode="about" role="tab" aria-selected="true">
+      <button class="radar-btn" type="button" data-mode="about" role="tab" aria-selected="false">
         <strong><span class="dot"></span><span data-i18n="btnAbout">Sobre mí</span></strong>
         <small data-i18n="subAbout">Frecuencia violeta · Perfil</small>
       </button>
@@ -413,19 +381,19 @@ button{font:inherit}
         <small data-i18n="subProjects">Frecuencia verde · Videos</small>
       </button>
       <button class="radar-btn" type="button" data-mode="process" role="tab" aria-selected="false">
-        <strong><span class="dot"></span><span data-i18n="btnProcess">Cómo trabajo</span></strong>
+        <strong><span class="dot"></span><span data-i18n="btnProcess">Trabajo</span></strong>
         <small data-i18n="subProcess">Frecuencia amarilla · Ideas</small>
       </button>
       <button class="radar-btn" type="button" data-mode="contact" role="tab" aria-selected="false">
-        <strong><span class="dot"></span><span data-i18n="btnContact">Contacto</span></strong>
+        <strong><span class="dot"></span><span data-i18n="btnContact">Contactos</span></strong>
         <small data-i18n="subContact">Frecuencia roja · CV y mail</small>
       </button>
     </div>
   </section>
 
-  <section class="wrap stage">
+  <section class="wrap stage" id="radarStage">
     <!-- 1. VIOLETA: PRESENTACIÓN / SOBRE MÍ -->
-    <div class="mode-panel active" id="panel-about" role="tabpanel">
+    <div class="mode-panel" id="panel-about" role="tabpanel">
       <div class="section-head">
         <div>
           <div class="kicker" data-i18n="profile">Perfil · Señal violeta</div>
@@ -548,7 +516,7 @@ button{font:inherit}
     </div>
     <div class="cv-sec">
       <h3>Perfil</h3>
-      <p>Profesional titulado en Diseño de Juegos Digitales con manejo avanzado de Unity y C#, enfocado en programar sistemas y mecánicas interactivas desde el prototipo jugable hasta la implementación. Experiencia complementaria en Roblox (Lua), Unreal Engine 4/5, Python, Git y Visual Studio.</p>
+      <p>Profesional titulado en Diseño de Juegos Digitales (Universidad Andrés Bello) con manejo avanzado de Unity y C#, enfocado en programar sistemas y mecánicas interactivas desde el prototipo jugable hasta la implementación. Experiencia complementaria en Roblox (Lua), Unreal Engine 4/5, Python, Git y Visual Studio.</p>
     </div>
     <div class="cv-sec">
       <h3>Proyectos Destacados</h3>
@@ -585,6 +553,65 @@ const themes = {
   process:  { color: "#facc15", glow: "rgba(250,204,21,.18)" },
   contact:  { color: "#f87171", glow: "rgba(248,113,113,.20)" }
 };
+
+/* Síntesis de ukelele (Web Audio API) — Afinación estándar g-C-E-A */
+let audioCtx = null;
+let soundEnabled = true;
+
+const ukeNotes = {
+  about:    440.00, // 1.ª cuerda (A4) - Violeta
+  projects: 329.63, // 2.ª cuerda (E4) - Verde
+  process:  261.63, // 3.ª cuerda (C4) - Amarillo
+  contact:  392.00  // 4.ª cuerda (G4) - Rojo
+};
+
+function playUkuleleNote(mode) {
+  if (!soundEnabled) return;
+  const freq = ukeNotes[mode];
+  if (!freq) return;
+
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const now = audioCtx.currentTime;
+
+  const oscMain = audioCtx.createOscillator();
+  const oscHarm = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const harmGain = audioCtx.createGain();
+  const gain = audioCtx.createGain();
+
+  oscMain.type = "triangle";
+  oscMain.frequency.setValueAtTime(freq, now);
+
+  oscHarm.type = "sine";
+  oscHarm.frequency.setValueAtTime(freq * 2, now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(freq * 4.5, now);
+  filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.9);
+
+  harmGain.gain.setValueAtTime(0.18, now);
+  harmGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+  oscMain.connect(filter);
+  oscHarm.connect(harmGain);
+  harmGain.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  oscMain.start(now);
+  oscHarm.start(now);
+  oscMain.stop(now + 1.2);
+  oscHarm.stop(now + 1.2);
+}
 
 const projects = [
   {
@@ -677,8 +704,8 @@ const copy = {
     heroLead: "Soy Agustín Orellana Val, Unity/C# Developer. Elige una frecuencia abajo para revelar cada capa del portafolio.",
     btnAbout: "Sobre mí", subAbout: "Frecuencia violeta · Perfil",
     btnProjects: "Proyectos", subProjects: "Frecuencia verde · Videos",
-    btnProcess: "Cómo trabajo", subProcess: "Frecuencia amarilla · Ideas",
-    btnContact: "Contacto", subContact: "Frecuencia roja · CV y mail",
+    btnProcess: "Trabajo", subProcess: "Frecuencia amarilla · Ideas",
+    btnContact: "Contactos", subContact: "Frecuencia roja · CV y mail",
     profile: "Perfil · Señal violeta", aboutTitle: "Sobre mí",
     aboutIntro: "Programación de sistemas y mecánicas interactivas al servicio de la jugabilidad.",
     myApproach: "Mi enfoque",
@@ -709,8 +736,8 @@ const copy = {
     heroLead: "I'm Agustín Orellana Val, a Unity/C# Developer. Pick a frequency below to reveal each layer of the portfolio.",
     btnAbout: "About me", subAbout: "Violet frequency · Profile",
     btnProjects: "Projects", subProjects: "Green frequency · Videos",
-    btnProcess: "How I work", subProcess: "Yellow frequency · Ideas",
-    btnContact: "Contact", subContact: "Red frequency · CV & email",
+    btnProcess: "Work", subProcess: "Yellow frequency · Ideas",
+    btnContact: "Contacts", subContact: "Red frequency · CV & email",
     profile: "Profile · Violet signal", aboutTitle: "About me",
     aboutIntro: "Systems and interactive mechanics programming in service of gameplay.",
     myApproach: "My approach",
@@ -739,8 +766,16 @@ const copy = {
 
 let lang = "es";
 const grid = document.getElementById("projectGrid");
+const stage = document.getElementById("radarStage");
 const buttons = document.querySelectorAll(".radar-btn");
 const panels = document.querySelectorAll(".mode-panel");
+const soundBtn = document.getElementById("soundBtn");
+
+soundBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundBtn.textContent = soundEnabled ? "Audio: ON" : "Audio: OFF";
+  soundBtn.classList.toggle("muted", !soundEnabled);
+});
 
 function spawnSonar(x, y) {
   const ring = document.createElement("div");
@@ -755,6 +790,8 @@ function switchMode(mode, sourceBtn) {
   const t = themes[mode];
   document.documentElement.style.setProperty("--accent", t.color);
   document.documentElement.style.setProperty("--accent-glow", t.glow);
+
+  stage.classList.add("open");
 
   buttons.forEach(b => {
     const active = b.dataset.mode === mode;
@@ -775,6 +812,8 @@ function switchMode(mode, sourceBtn) {
   if (sourceBtn) {
     const r = sourceBtn.getBoundingClientRect();
     spawnSonar(r.left + r.width / 2, r.top + r.height / 2);
+    playUkuleleNote(mode);
+    stage.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
