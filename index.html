@@ -49,7 +49,8 @@ button{font:inherit}
   z-index:1;
   transform:translate(-50%,-50%) scale(0);
   opacity:.95;
-  animation:sonarExpand 1.15s cubic-bezier(.16,.84,.28,1) forwards;
+  /* [CONTROL MANUAL] Duracion del sonar: sube o baja 2.8s para hacerlo mas lento o rapido */
+  animation:sonarExpand 2.8s cubic-bezier(.16,.84,.28,1) forwards;
 }
 @keyframes sonarExpand{
   0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}
@@ -176,7 +177,8 @@ button{font:inherit}
 }
 .mode-panel.active{
   display:block;
-  animation:sonarReveal .65s cubic-bezier(.16,.84,.28,1) forwards;
+  /* [CONTROL MANUAL] Velocidad de aparicion del contenido al activar una frecuencia */
+  animation:sonarReveal 1.3s cubic-bezier(.16,.84,.28,1) forwards;
 }
 @keyframes sonarReveal{
   0%{opacity:0;transform:translateY(14px);filter:blur(4px)}
@@ -479,14 +481,15 @@ button{font:inherit}
             <button class="btn" type="button" id="copyEmailBtn" data-i18n="copyEmail">Copiar correo</button>
             <a class="btn" href="https://github.com/AgustinOrellana" target="_blank" rel="noreferrer">GitHub ↗</a>
             <a class="btn" id="linkedinBtn" href="https://www.linkedin.com/in/agustin-orellana-val-14a202378/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            <button class="btn" type="button" id="cvBtn" data-i18n="viewCV">Ver CV / Guardar PDF</button>
+            <!-- [CONTROL MANUAL] Sube cv_agustin_orellana_val.pdf a la raiz de GitHub para que descargue directo -->
+            <a class="btn" id="cvLink" href="cv_agustin_orellana_val.pdf" download="CV_Agustin_Orellana_Val.pdf" data-i18n="downloadCV">Descargar CV ↓</a>
           </div>
           <div class="copy-msg" id="copyMsg" aria-live="polite"></div>
         </div>
         <aside class="contact-aside">
           <small data-i18n="asideLabel">Disponibilidad</small>
           <strong data-i18n="asideTitle">Unity / C# · Sistemas y mecánicas</strong>
-          <p data-i18n="asideDesc">Portafolio en GitHub con 4 gameplays en YouTube, CV integrado y selector ES/EN.</p>
+          <p data-i18n="asideDesc">Portafolio en GitHub con 4 gameplays en YouTube, CV descargable y selector ES/EN.</p>
         </aside>
       </div>
     </div>
@@ -547,6 +550,7 @@ button{font:inherit}
 <script>
 const CONTACT_EMAIL = "aorellanaval@gmail.com";
 
+// [CONTROL MANUAL] Colores y resplandor de cada frecuencia del radar
 const themes = {
   about:    { color: "#a78bfa", glow: "rgba(167,139,250,.22)" },
   projects: { color: "#34d399", glow: "rgba(52,211,153,.20)" },
@@ -554,7 +558,7 @@ const themes = {
   contact:  { color: "#f87171", glow: "rgba(248,113,113,.20)" }
 };
 
-/* Síntesis de ukelele (Web Audio API) — Afinación estándar g-C-E-A */
+// [CONTROL MANUAL] Notas de ukelele (Web Audio API) en afinacion g-C-E-A
 let audioCtx = null;
 let soundEnabled = true;
 
@@ -724,9 +728,9 @@ const copy = {
     nextLevel: "Señal roja · Contacto", contactHeading: "Hablemos",
     contactTitle: "Hagamos realidad<br>la próxima idea.",
     contactText: "Abierto a roles de Unity/C# Developer, programación de sistemas interactivos y colaboraciones en videojuegos.",
-    emailMe: "Escríbeme ↗", copyEmail: "Copiar correo", viewCV: "Ver CV / Guardar PDF",
+    emailMe: "Escríbeme ↗", copyEmail: "Copiar correo", downloadCV: "Descargar CV ↓",
     asideLabel: "Disponibilidad", asideTitle: "Unity / C# · Sistemas y mecánicas",
-    asideDesc: "Portafolio en GitHub con 4 gameplays en YouTube, CV integrado y selector ES/EN.",
+    asideDesc: "Portafolio en GitHub con 4 gameplays en YouTube, CV descargable y selector ES/EN.",
     footerText: "Programado con criterio de sistemas e inspirado en EchoMaze.",
     watch: "Ver en YouTube", copied: "Correo copiado al portapapeles."
   },
@@ -756,9 +760,9 @@ const copy = {
     nextLevel: "Red signal · Contact", contactHeading: "Let's talk",
     contactTitle: "Let's bring the<br>next idea to life.",
     contactText: "Open to Unity/C# Developer roles, interactive systems programming, and game collaborations.",
-    emailMe: "Email me ↗", copyEmail: "Copy email", viewCV: "View CV / Save PDF",
+    emailMe: "Email me ↗", copyEmail: "Copy email", downloadCV: "Download CV ↓",
     asideLabel: "Availability", asideTitle: "Unity / C# · Systems & mechanics",
-    asideDesc: "GitHub portfolio with 4 YouTube gameplays, built-in CV, and ES/EN toggle.",
+    asideDesc: "GitHub portfolio with 4 YouTube gameplays, downloadable CV, and ES/EN toggle.",
     footerText: "Engineered with systems thinking and inspired by EchoMaze.",
     watch: "Watch on YouTube", copied: "Email copied to clipboard."
   }
@@ -875,8 +879,8 @@ document.getElementById("copyEmailBtn").addEventListener("click", async () => {
   }
 });
 
+// [CONTROL MANUAL] Modal CV de respaldo (por si quieres abrirlo desde otro boton en el futuro)
 const cvModal = document.getElementById("cvModal");
-document.getElementById("cvBtn").addEventListener("click", () => cvModal.classList.add("open"));
 document.getElementById("closeCvBtn").addEventListener("click", () => cvModal.classList.remove("open"));
 cvModal.addEventListener("click", e => {
   if (e.target === cvModal) cvModal.classList.remove("open");
