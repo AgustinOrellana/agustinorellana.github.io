@@ -52,15 +52,30 @@ button{font:inherit}
   /* [CONTROL MANUAL] Duracion del sonar: sube o baja 2.8s para hacerlo mas lento o rapido */
   animation:sonarExpand 2.8s cubic-bezier(.16,.84,.28,1) forwards;
 }
-.sonar-ring.card-sonar{
-  border-color:var(--sonar-color, #cbd5e1);
-  box-shadow:0 0 28px var(--sonar-glow, rgba(203,213,225,.24)), inset 0 0 22px var(--sonar-glow, rgba(203,213,225,.24));
-  z-index:110;
-}
 @keyframes sonarExpand{
   0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}
   70%{opacity:.45}
   100%{transform:translate(-50%,-50%) scale(95);opacity:0}
+}
+
+/* Sonar pequeño grisaceo claro alrededor del boton Ver mazo (22) */
+.btn-sonar-ring{
+  position:fixed;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1.5px solid rgba(203,213,225,.85);
+  box-shadow:0 0 14px rgba(203,213,225,.26), inset 0 0 10px rgba(203,213,225,.18);
+  pointer-events:none;
+  z-index:60;
+  transform:translate(-50%,-50%) scale(.75);
+  opacity:.95;
+  animation:btnSonarExpand .9s cubic-bezier(.16,.84,.28,1) forwards;
+}
+@keyframes btnSonarExpand{
+  0%{transform:translate(-50%,-50%) scale(.75);opacity:.95}
+  65%{opacity:.45}
+  100%{transform:translate(-50%,-50%) scale(4.2);opacity:0}
 }
 
 /* Topbar y navegación */
@@ -629,7 +644,7 @@ button{font:inherit}
         <li><strong>Eclipse: Alien Invasion (FPS Systems · Shaders):</strong> Programación de armas, shader de sonar ligado al impacto de bala y flujo continuo de recarga y movimiento.</li>
         <li><strong>Lunes Negro (Unity · C# · Raycast):</strong> Gameplay isométrico (movimiento, esquive, disparo, drops), depuración de colisiones y límite de alcance por raycast.</li>
         <li><strong>Submarine Project (Unity · C# · Simulation):</strong> Shaders de degradado por capas marinas, sincronización de cámaras/pantallas y simulación de altitud, profundidad y presión.</li>
-        <li><strong>Feed to Win (Juego de cartas · Liderazgo y Game Design):</strong> Dirección creativa inspirada en Fleischer (años 20–30), bucle de alimentación y cartas especiales, 6 personajes, 6 alimentos, 9 especiales, dorso y logo propio.</li>
+        <li><strong>Feed to Win (Juego de cartas · Liderazgo y Game Design):</strong> Dirección creativa inspirada en Fleischer (años 20–30), bucle de alimentación y cartas especiales de ataque/defensa, 6 personajes, 6 alimentos, 9 especiales, dorso y logo propio.</li>
       </ul>
     </div>
   </div>
@@ -688,15 +703,10 @@ const themes = {
   contact:  { color: "#f87171", glow: "rgba(248,113,113,.20)" }
 };
 
-// [CONTROL MANUAL] Sonar grisaceo claro exclusivo del boton Ver mazo (22)
-const cardSonarTheme = {
-  color: "#cbd5e1",
-  glow: "rgba(203,213,225,.24)"
-};
-
 // [CONTROL MANUAL] Notas de ukelele (Web Audio API) en afinacion g-C-E-A
 let audioCtx = null;
 let soundEnabled = true;
+let lastHoverHissTime = 0;
 
 const ukeNotes = {
   about:    440.00,
@@ -755,12 +765,16 @@ function playUkuleleNote(mode) {
   oscHarm.stop(now + 1.2);
 }
 
-// [CONTROL MANUAL] Siseo de serpiente sintetizado (Web Audio API) para Ver mazo (22)
-function playSnakeHiss() {
+// [CONTROL MANUAL] Micro-siseo suave al pasar el mouse sobre cada carta
+function playCardHoverHiss() {
   if (!soundEnabled) return;
+  const nowMs = performance.now();
+  if (nowMs - lastHoverHissTime < 260) return;
+  lastHoverHissTime = nowMs;
+
   const ctx = getAudioContext();
   const now = ctx.currentTime;
-  const duration = 0.72;
+  const duration = 0.14;
 
   const bufferSize = Math.floor(ctx.sampleRate * duration);
   const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -774,19 +788,17 @@ function playSnakeHiss() {
 
   const highpass = ctx.createBiquadFilter();
   highpass.type = "highpass";
-  highpass.frequency.setValueAtTime(3200, now);
+  highpass.frequency.setValueAtTime(3800, now);
 
   const bandpass = ctx.createBiquadFilter();
   bandpass.type = "bandpass";
-  bandpass.frequency.setValueAtTime(5600, now);
-  bandpass.frequency.exponentialRampToValueAtTime(4200, now + duration);
-  bandpass.Q.setValueAtTime(2.6, now);
+  bandpass.frequency.setValueAtTime(6200, now);
+  bandpass.frequency.exponentialRampToValueAtTime(4900, now + duration);
+  bandpass.Q.setValueAtTime(2.8, now);
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.09, now + 0.24);
-  gain.gain.linearRampToValueAtTime(0.15, now + 0.34);
+  gain.gain.linearRampToValueAtTime(0.055, now + 0.025);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
   noise.connect(highpass);
@@ -795,7 +807,7 @@ function playSnakeHiss() {
   gain.connect(ctx.destination);
 
   noise.start(now);
-  noise.stop(now + duration + 0.02);
+  noise.stop(now + duration + 0.01);
 }
 
 const projects = [
@@ -878,18 +890,18 @@ const projects = [
   {
     name: "Feed to Win",
     isCardGame: true,
-    type: { es: "Juego de cartas · Liderazgo, sistemas y mecanicas", en: "Card Game · Leadership, Systems & mechanics" },
+    type: { es: "Juego de mesa · Liderazgo, sistemas e ilustración", en: "Card Game · Leadership, Systems & Illustration" },
     role: {
-      es: "Liderazgo del equipo, directrices del juego, diseño del bucle de alimentación.",
-      en: "Team leadership, creative direction, feeding."
+      es: "Liderazgo del equipo, directrices del juego, diseño del bucle de alimentación/combate, logo, dorso y 21 cartas en tinta B/N.",
+      en: "Team leadership, creative direction, feeding/combat loop design, logo, card back, and 21 B&W ink cards."
     },
     problem: {
-      es: "Definir el concepto jugable manteniendo la estética cartoon inspirada en Fleischer (años 20–30) y equilibrar el cuidado de personajes.",
-      en: "Defining the core gameplay while keeping a Fleischer-inspired cartoon aesthetic (1920s–30s) and balancing character care."
+      es: "Definir el concepto jugable manteniendo la estética cartoon inspirada en Fleischer (años 20–30) y equilibrar el cuidado de personajes con el ataque y la defensa.",
+      en: "Defining the core gameplay while keeping a Fleischer-inspired cartoon aesthetic (1920s–30s) and balancing character care against offense and defense."
     },
     solution: {
-      es: "Dirección colaborativa con lluvias de ideas y decisiones de cierre: cuidar y alimentar a tu personaje.",
-      en: "Collaborative brainstorming guided by clear directives: Take care of and feed your character."
+      es: "Dirección colaborativa con lluvias de ideas y decisiones de cierre: cuidar y alimentar un personaje mientras usas cartas especiales para dañar rivales o protegerte.",
+      en: "Collaborative brainstorming guided by clear directives: care for and feed a character while using special cards to disrupt rivals or protect yourself."
     },
     tech: "Game Design · Direction · 22 Assets"
   }
@@ -984,15 +996,20 @@ soundBtn.addEventListener("click", () => {
   soundBtn.classList.toggle("muted", !soundEnabled);
 });
 
-function spawnSonar(x, y, options = null) {
+function spawnSonar(x, y) {
   const ring = document.createElement("div");
-  ring.className = options ? "sonar-ring card-sonar" : "sonar-ring";
+  ring.className = "sonar-ring";
   ring.style.left = `${x}px`;
   ring.style.top = `${y}px`;
-  if (options) {
-    ring.style.setProperty("--sonar-color", options.color);
-    ring.style.setProperty("--sonar-glow", options.glow);
-  }
+  document.body.appendChild(ring);
+  ring.addEventListener("animationend", () => ring.remove());
+}
+
+function spawnButtonSonar(x, y) {
+  const ring = document.createElement("div");
+  ring.className = "btn-sonar-ring";
+  ring.style.left = `${x}px`;
+  ring.style.top = `${y}px`;
   document.body.appendChild(ring);
   ring.addEventListener("animationend", () => ring.remove());
 }
@@ -1086,8 +1103,7 @@ function renderProjects() {
   if (openDeckBtn) {
     openDeckBtn.addEventListener("click", () => {
       const r = openDeckBtn.getBoundingClientRect();
-      spawnSonar(r.left + r.width / 2, r.top + r.height / 2, cardSonarTheme);
-      playSnakeHiss();
+      spawnButtonSonar(r.left + r.width / 2, r.top + r.height / 2);
       deckModal.classList.add("open");
       renderDeck("identity");
     });
@@ -1113,6 +1129,7 @@ function renderDeck(category) {
   `).join("");
 
   deckGrid.querySelectorAll(".card-tile").forEach(tile => {
+    tile.addEventListener("mouseenter", playCardHoverHiss);
     tile.addEventListener("click", () => {
       zoomImg.src = tile.dataset.src;
       zoomBackdrop.classList.add("open");
