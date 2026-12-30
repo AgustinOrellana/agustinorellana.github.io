@@ -52,30 +52,15 @@ button{font:inherit}
   /* [CONTROL MANUAL] Duracion del sonar: sube o baja 2.8s para hacerlo mas lento o rapido */
   animation:sonarExpand 2.8s cubic-bezier(.16,.84,.28,1) forwards;
 }
+.sonar-ring.card-sonar{
+  border-color:var(--sonar-color, #cbd5e1);
+  box-shadow:0 0 28px var(--sonar-glow, rgba(203,213,225,.24)), inset 0 0 22px var(--sonar-glow, rgba(203,213,225,.24));
+  z-index:110;
+}
 @keyframes sonarExpand{
   0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}
   70%{opacity:.45}
   100%{transform:translate(-50%,-50%) scale(95);opacity:0}
-}
-
-/* Sonar pequeño grisaceo claro alrededor del boton Ver mazo (22) */
-.btn-sonar-ring{
-  position:fixed;
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  border:1.5px solid rgba(203,213,225,.85);
-  box-shadow:0 0 14px rgba(203,213,225,.26), inset 0 0 10px rgba(203,213,225,.18);
-  pointer-events:none;
-  z-index:60;
-  transform:translate(-50%,-50%) scale(.75);
-  opacity:.95;
-  animation:btnSonarExpand .9s cubic-bezier(.16,.84,.28,1) forwards;
-}
-@keyframes btnSonarExpand{
-  0%{transform:translate(-50%,-50%) scale(.75);opacity:.95}
-  65%{opacity:.45}
-  100%{transform:translate(-50%,-50%) scale(4.2);opacity:0}
 }
 
 /* Topbar y navegación */
@@ -703,6 +688,12 @@ const themes = {
   contact:  { color: "#f87171", glow: "rgba(248,113,113,.20)" }
 };
 
+// [CONTROL MANUAL] Sonar grisaceo claro exclusivo del boton Ver mazo (22)
+const cardSonarTheme = {
+  color: "#cbd5e1",
+  glow: "rgba(203,213,225,.24)"
+};
+
 // [CONTROL MANUAL] Notas de ukelele (Web Audio API) en afinacion g-C-E-A
 let audioCtx = null;
 let soundEnabled = true;
@@ -765,16 +756,16 @@ function playUkuleleNote(mode) {
   oscHarm.stop(now + 1.2);
 }
 
-// [CONTROL MANUAL] Micro-siseo suave al pasar el mouse sobre cada carta
+// [CONTROL MANUAL] Micro-siseo suave al pasar el mouse sobre Rol / Reto / Solucion de Feed to Win
 function playCardHoverHiss() {
   if (!soundEnabled) return;
   const nowMs = performance.now();
-  if (nowMs - lastHoverHissTime < 260) return;
+  if (nowMs - lastHoverHissTime < 280) return;
   lastHoverHissTime = nowMs;
 
   const ctx = getAudioContext();
   const now = ctx.currentTime;
-  const duration = 0.14;
+  const duration = 0.16;
 
   const bufferSize = Math.floor(ctx.sampleRate * duration);
   const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -792,13 +783,13 @@ function playCardHoverHiss() {
 
   const bandpass = ctx.createBiquadFilter();
   bandpass.type = "bandpass";
-  bandpass.frequency.setValueAtTime(6200, now);
-  bandpass.frequency.exponentialRampToValueAtTime(4900, now + duration);
-  bandpass.Q.setValueAtTime(2.8, now);
+  bandpass.frequency.setValueAtTime(6000, now);
+  bandpass.frequency.exponentialRampToValueAtTime(4800, now + duration);
+  bandpass.Q.setValueAtTime(2.7, now);
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.055, now + 0.025);
+  gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
   noise.connect(highpass);
@@ -996,20 +987,15 @@ soundBtn.addEventListener("click", () => {
   soundBtn.classList.toggle("muted", !soundEnabled);
 });
 
-function spawnSonar(x, y) {
+function spawnSonar(x, y, options = null) {
   const ring = document.createElement("div");
-  ring.className = "sonar-ring";
+  ring.className = options ? "sonar-ring card-sonar" : "sonar-ring";
   ring.style.left = `${x}px`;
   ring.style.top = `${y}px`;
-  document.body.appendChild(ring);
-  ring.addEventListener("animationend", () => ring.remove());
-}
-
-function spawnButtonSonar(x, y) {
-  const ring = document.createElement("div");
-  ring.className = "btn-sonar-ring";
-  ring.style.left = `${x}px`;
-  ring.style.top = `${y}px`;
+  if (options) {
+    ring.style.setProperty("--sonar-color", options.color);
+    ring.style.setProperty("--sonar-glow", options.glow);
+  }
   document.body.appendChild(ring);
   ring.addEventListener("animationend", () => ring.remove());
 }
@@ -1079,13 +1065,15 @@ function renderProjects() {
       ? `<button class="btn sm" type="button" id="openDeckBtn"><b>${copy[lang].openDeck}</b></button>`
       : `<a href="${p.watchUrl}" target="_blank" rel="noreferrer"><b>${copy[lang].watch} ↗</b></a>`;
 
+    const notesAttr = p.isCardGame ? ' data-deck-notes="true"' : "";
+
     return `
       <article class="project">
         ${thumbHtml}
         <div class="project-body">
           <div class="tag">${p.type[lang]}</div>
           <h3>${p.name}</h3>
-          <div class="project-notes">
+          <div class="project-notes"${notesAttr}>
             <div><b>${l.role}:</b> ${p.role[lang]}</div>
             <div><b>${l.problem}:</b> ${p.problem[lang]}</div>
             <div><b>${l.solution}:</b> ${p.solution[lang]}</div>
@@ -1099,11 +1087,16 @@ function renderProjects() {
     `;
   }).join("");
 
+  const deckNotes = grid.querySelector('[data-deck-notes="true"]');
+  if (deckNotes) {
+    deckNotes.addEventListener("mouseenter", playCardHoverHiss);
+  }
+
   const openDeckBtn = document.getElementById("openDeckBtn");
   if (openDeckBtn) {
     openDeckBtn.addEventListener("click", () => {
       const r = openDeckBtn.getBoundingClientRect();
-      spawnButtonSonar(r.left + r.width / 2, r.top + r.height / 2);
+      spawnSonar(r.left + r.width / 2, r.top + r.height / 2, cardSonarTheme);
       deckModal.classList.add("open");
       renderDeck("identity");
     });
@@ -1129,7 +1122,6 @@ function renderDeck(category) {
   `).join("");
 
   deckGrid.querySelectorAll(".card-tile").forEach(tile => {
-    tile.addEventListener("mouseenter", playCardHoverHiss);
     tile.addEventListener("click", () => {
       zoomImg.src = tile.dataset.src;
       zoomBackdrop.classList.add("open");
