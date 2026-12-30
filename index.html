@@ -52,6 +52,11 @@ button{font:inherit}
   /* [CONTROL MANUAL] Duracion del sonar: sube o baja 2.8s para hacerlo mas lento o rapido */
   animation:sonarExpand 2.8s cubic-bezier(.16,.84,.28,1) forwards;
 }
+.sonar-ring.card-sonar{
+  border-color:var(--sonar-color, #cbd5e1);
+  box-shadow:0 0 28px var(--sonar-glow, rgba(203,213,225,.24)), inset 0 0 22px var(--sonar-glow, rgba(203,213,225,.24));
+  z-index:110;
+}
 @keyframes sonarExpand{
   0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}
   70%{opacity:.45}
@@ -683,6 +688,12 @@ const themes = {
   contact:  { color: "#f87171", glow: "rgba(248,113,113,.20)" }
 };
 
+// [CONTROL MANUAL] Sonar grisaceo claro exclusivo del boton Ver mazo (22)
+const cardSonarTheme = {
+  color: "#cbd5e1",
+  glow: "rgba(203,213,225,.24)"
+};
+
 // [CONTROL MANUAL] Notas de ukelele (Web Audio API) en afinacion g-C-E-A
 let audioCtx = null;
 let soundEnabled = true;
@@ -694,23 +705,27 @@ const ukeNotes = {
   contact:  392.00
 };
 
-function playUkuleleNote(mode) {
-  if (!soundEnabled) return;
-  const freq = ukeNotes[mode];
-  if (!freq) return;
-
+function getAudioContext() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     audioCtx = new Ctx();
   }
   if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
 
-  const now = audioCtx.currentTime;
-  const oscMain = audioCtx.createOscillator();
-  const oscHarm = audioCtx.createOscillator();
-  const filter = audioCtx.createBiquadFilter();
-  const harmGain = audioCtx.createGain();
-  const gain = audioCtx.createGain();
+function playUkuleleNote(mode) {
+  if (!soundEnabled) return;
+  const freq = ukeNotes[mode];
+  if (!freq) return;
+
+  const ctx = getAudioContext();
+  const now = ctx.currentTime;
+  const oscMain = ctx.createOscillator();
+  const oscHarm = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const harmGain = ctx.createGain();
+  const gain = ctx.createGain();
 
   oscMain.type = "triangle";
   oscMain.frequency.setValueAtTime(freq, now);
@@ -732,12 +747,55 @@ function playUkuleleNote(mode) {
   oscHarm.connect(harmGain);
   harmGain.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(ctx.destination);
 
   oscMain.start(now);
   oscHarm.start(now);
   oscMain.stop(now + 1.2);
   oscHarm.stop(now + 1.2);
+}
+
+// [CONTROL MANUAL] Siseo de serpiente sintetizado (Web Audio API) para Ver mazo (22)
+function playSnakeHiss() {
+  if (!soundEnabled) return;
+  const ctx = getAudioContext();
+  const now = ctx.currentTime;
+  const duration = 0.72;
+
+  const bufferSize = Math.floor(ctx.sampleRate * duration);
+  const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuffer;
+
+  const highpass = ctx.createBiquadFilter();
+  highpass.type = "highpass";
+  highpass.frequency.setValueAtTime(3200, now);
+
+  const bandpass = ctx.createBiquadFilter();
+  bandpass.type = "bandpass";
+  bandpass.frequency.setValueAtTime(5600, now);
+  bandpass.frequency.exponentialRampToValueAtTime(4200, now + duration);
+  bandpass.Q.setValueAtTime(2.6, now);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.09, now + 0.24);
+  gain.gain.linearRampToValueAtTime(0.15, now + 0.34);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  noise.connect(highpass);
+  highpass.connect(bandpass);
+  bandpass.connect(gain);
+  gain.connect(ctx.destination);
+
+  noise.start(now);
+  noise.stop(now + duration + 0.02);
 }
 
 const projects = [
@@ -926,11 +984,15 @@ soundBtn.addEventListener("click", () => {
   soundBtn.classList.toggle("muted", !soundEnabled);
 });
 
-function spawnSonar(x, y) {
+function spawnSonar(x, y, options = null) {
   const ring = document.createElement("div");
-  ring.className = "sonar-ring";
+  ring.className = options ? "sonar-ring card-sonar" : "sonar-ring";
   ring.style.left = `${x}px`;
   ring.style.top = `${y}px`;
+  if (options) {
+    ring.style.setProperty("--sonar-color", options.color);
+    ring.style.setProperty("--sonar-glow", options.glow);
+  }
   document.body.appendChild(ring);
   ring.addEventListener("animationend", () => ring.remove());
 }
@@ -1023,6 +1085,9 @@ function renderProjects() {
   const openDeckBtn = document.getElementById("openDeckBtn");
   if (openDeckBtn) {
     openDeckBtn.addEventListener("click", () => {
+      const r = openDeckBtn.getBoundingClientRect();
+      spawnSonar(r.left + r.width / 2, r.top + r.height / 2, cardSonarTheme);
+      playSnakeHiss();
       deckModal.classList.add("open");
       renderDeck("identity");
     });
