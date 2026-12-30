@@ -230,6 +230,7 @@ button{font:inherit}
   box-shadow:0 10px 30px var(--accent-glow);
 }
 .btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.sm{padding:7px 12px;font-size:.78rem;border-radius:8px}
 
 /* Sobre mí */
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -266,6 +267,44 @@ button{font:inherit}
 .project:hover{transform:translateY(-5px);border-color:var(--green)}
 .thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.1)}
 .thumb iframe{width:100%;height:100%;border:0;display:block}
+
+/* Abanico de cartas reales para Feed to Win */
+.deck-thumb{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding:18px;
+  background:#050507;
+}
+.deck-fan{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.deck-fan img{
+  position:absolute;
+  height:82%;
+  width:auto;
+  max-width:34%;
+  object-fit:contain;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 14px 28px rgba(0,0,0,.85);
+  transition:transform .28s ease;
+}
+.deck-fan img:nth-child(1){transform:translateX(-88%) rotate(-12deg);z-index:1}
+.deck-fan img:nth-child(2){transform:translateX(-30%) rotate(-4deg);z-index:2}
+.deck-fan img:nth-child(3){transform:translateX(30%) rotate(5deg);z-index:3}
+.deck-fan img:nth-child(4){transform:translateX(88%) rotate(13deg);z-index:4}
+.project:hover .deck-fan img:nth-child(1){transform:translateX(-102%) rotate(-16deg)}
+.project:hover .deck-fan img:nth-child(2){transform:translateX(-34%) rotate(-5deg)}
+.project:hover .deck-fan img:nth-child(3){transform:translateX(34%) rotate(6deg)}
+.project:hover .deck-fan img:nth-child(4){transform:translateX(102%) rotate(17deg)}
+
 .project-body{padding:22px;display:flex;flex-direction:column;flex:1}
 .tag{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800}
 .project h3{font-size:1.35rem;letter-spacing:-.035em;margin:8px 0 12px}
@@ -313,10 +352,11 @@ button{font:inherit}
 
 .footer{display:none}
 
-/* Modal CV */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+/* Modales (CV y Mazo Feed to Win) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
 .modal-backdrop.open{display:flex}
 .modal-box{width:min(820px,100%);max-height:90vh;overflow-y:auto;background:#000000;border:1px solid var(--line);border-radius:20px;padding:30px;position:relative;box-shadow:0 30px 90px rgba(0,0,0,.75)}
+.modal-box.wide{width:min(980px,100%)}
 .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .modal-head h2{margin:0;font-size:1.6rem;letter-spacing:-.04em}
 .modal-head p{margin:4px 0 0;color:var(--violet);font-size:.86rem;font-weight:700}
@@ -327,6 +367,36 @@ button{font:inherit}
 .cv-sec p,.cv-sec li{color:var(--muted);font-size:.9rem;margin:0 0 6px}
 .cv-sec ul{margin:6px 0 0;padding-left:18px}
 .cv-item strong{color:var(--text)}
+
+.deck-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.deck-tab{
+  border:1px solid var(--line);
+  background:#000;
+  color:var(--muted);
+  border-radius:999px;
+  padding:8px 14px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:700;
+}
+.deck-tab.active{color:#000;background:var(--green);border-color:var(--green)}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card-tile{
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  padding:8px;
+  background:#050507;
+  cursor:pointer;
+  text-align:center;
+  transition:.2s;
+}
+.card-tile:hover{border-color:var(--green);transform:translateY(-3px)}
+.card-tile img{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:8px;background:#fff;display:block}
+.card-tile span{display:block;margin-top:8px;font-size:.8rem;color:var(--text);font-weight:700}
+
+.zoom-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:120}
+.zoom-backdrop.open{display:flex}
+.zoom-backdrop img{max-width:min(92vw,520px);max-height:88vh;border-radius:12px;background:#fff}
 
 @media print{
   body>*:not(#cvModal){display:none!important}
@@ -423,17 +493,17 @@ button{font:inherit}
       </div>
     </div>
 
-    <!-- 2. VERDE: PROYECTOS / VIDEOS -->
+    <!-- 2. VERDE: PROYECTOS / VIDEOS + JUEGO DE MESA -->
     <div class="mode-panel" id="panel-projects" role="tabpanel">
       <div class="section-head">
         <div>
           <div class="kicker" data-i18n="selected">Selección de trabajos · Señal verde</div>
           <h2 data-i18n="projectsTitle">Proyectos destacados</h2>
         </div>
-        <p data-i18n="projectsIntro">Cuatro proyectos con gameplay en YouTube donde detallo mi rol técnico, los retos encontrados y cómo los resolví en código.</p>
+        <p data-i18n="projectsIntro">Cuatro proyectos con gameplay en YouTube y un juego de cartas original con rol técnico, retos y soluciones.</p>
       </div>
       <div class="projects" id="projectGrid"></div>
-      <p class="note" data-i18n="projectNote">Videos reproducidos directamente desde YouTube (ocultos/no listados) para evitar límites de tamaño en GitHub.</p>
+      <p class="note" data-i18n="projectNote">Videos desde YouTube (ocultos/no listados) e ilustraciones originales de Feed to Win cargadas desde la carpeta cartas/.</p>
     </div>
 
     <!-- 3. AMARILLO: CÓMO HAGO MIS JUEGOS -->
@@ -489,7 +559,7 @@ button{font:inherit}
         <aside class="contact-aside">
           <small data-i18n="asideLabel">Disponibilidad</small>
           <strong data-i18n="asideTitle">Unity / C# · Sistemas y mecánicas</strong>
-          <p data-i18n="asideDesc">Portafolio en GitHub con 4 gameplays en YouTube, CV descargable y selector ES/EN.</p>
+          <p data-i18n="asideDesc">Portafolio en GitHub con 4 gameplays en YouTube, mazo Feed to Win, CV descargable y selector ES/EN.</p>
         </aside>
       </div>
     </div>
@@ -503,6 +573,32 @@ button{font:inherit}
   </div>
 </footer>
 
+<!-- Modal Galería Feed to Win -->
+<div class="modal-backdrop" id="deckModal" role="dialog" aria-modal="true" aria-labelledby="deckTitle">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div>
+        <h2 id="deckTitle">Feed to Win — Mazo y arte original</h2>
+        <p data-i18n="deckSub">Ilustraciones propias en tinta B/N · Haz clic en una carta para ampliar</p>
+      </div>
+      <button class="close-btn" type="button" id="closeDeckBtn" aria-label="Cerrar mazo">✕</button>
+    </div>
+    <div class="deck-tabs" id="deckTabs">
+      <button class="deck-tab active" type="button" data-deck="identity" data-i18n="tabIdentity">Logo &amp; Dorso (2)</button>
+      <button class="deck-tab" type="button" data-deck="characters" data-i18n="tabCharacters">Personajes (6)</button>
+      <button class="deck-tab" type="button" data-deck="foods" data-i18n="tabFoods">Alimentos (6)</button>
+      <button class="deck-tab" type="button" data-deck="specials" data-i18n="tabSpecials">Especiales (9)</button>
+    </div>
+    <div class="deck-grid" id="deckGrid"></div>
+  </div>
+</div>
+
+<!-- Zoom de carta -->
+<div class="zoom-backdrop" id="zoomBackdrop" role="dialog" aria-modal="true">
+  <img id="zoomImg" src="" alt="Carta ampliada">
+</div>
+
+<!-- Modal CV -->
 <div class="modal-backdrop" id="cvModal" role="dialog" aria-modal="true" aria-labelledby="cvName">
   <div class="modal-box">
     <div class="modal-head">
@@ -528,20 +624,7 @@ button{font:inherit}
         <li><strong>Eclipse: Alien Invasion (FPS Systems · Shaders):</strong> Programación de armas, shader de sonar ligado al impacto de bala y flujo continuo de recarga y movimiento.</li>
         <li><strong>Lunes Negro (Unity · C# · Raycast):</strong> Gameplay isométrico (movimiento, esquive, disparo, drops), depuración de colisiones y límite de alcance por raycast.</li>
         <li><strong>Submarine Project (Unity · C# · Simulation):</strong> Shaders de degradado por capas marinas, sincronización de cámaras/pantallas y simulación de altitud, profundidad y presión.</li>
-      </ul>
-    </div>
-    <div class="cv-sec">
-      <h3>Experiencia Relevante</h3>
-      <div class="cv-item">
-        <strong>Práctica Profesional — Citylab (Mar. 2024 – Jul. 2024)</strong>
-        <p>Desarrollo de videojuego educativo para niños en Roblox utilizando Lua, principios de diseño interactivo y trabajo colaborativo.</p>
-      </div>
-    </div>
-    <div class="cv-sec">
-      <h3>Formación</h3>
-      <ul>
-        <li><strong>Diseño de Juegos Digitales</strong> — Universidad Andrés Bello (2018 – 2025)</li>
-        <li><strong>Programa Especializado en Diseño y Creación de Videojuegos</strong> — Universitat Autònoma de Barcelona (2017)</li>
+        <li><strong>Feed to Win (Juego de cartas · Liderazgo y Game Design):</strong> Dirección creativa inspirada en Fleischer (años 20–30), bucle de alimentación y cartas especiales de ataque/defensa, 6 personajes, 6 alimentos, 9 especiales, dorso y logo propio.</li>
       </ul>
     </div>
   </div>
@@ -554,6 +637,42 @@ const CONTACT_EMAIL = "aorellanaval@gmail.com";
 const cvFiles = {
   es: { href: "CV.pdf", download: "CV.pdf" },
   en: { href: "CV_EN.pdf", download: "CV_EN.pdf" }
+};
+
+// [CONTROL MANUAL] Carpeta de ilustraciones de Feed to Win en GitHub
+const CARD_DIR = "cartas/";
+const feedToWinDeck = {
+  identity: [
+    { file: "logo.jpg", name: "Logo — Feed to Win" },
+    { file: "Feed.jpg", name: "Dorso — Feed to Win" }
+  ],
+  characters: [
+    { file: "Betty.jpg", name: "Betty (18)" },
+    { file: "Diana.jpg", name: "Diana (12)" },
+    { file: "Don.jpg", name: "Don (18)" },
+    { file: "Gustavo.jpg", name: "Hermanos Gustavo (12)" },
+    { file: "Pogo.jpg", name: "Pogo (20)" },
+    { file: "Stewart.jpg", name: "Stewart (15)" }
+  ],
+  foods: [
+    { file: "Agua.jpg", name: "Agua" },
+    { file: "Fardo.jpg", name: "Fardo" },
+    { file: "Manzana.jpg", name: "Manzana" },
+    { file: "Pasto.jpg", name: "Pasto" },
+    { file: "Semillas.jpg", name: "Semillas" },
+    { file: "Zanahoria.jpg", name: "Zanahoria" }
+  ],
+  specials: [
+    { file: "alto-ahi.jpg", name: "Alto ahí!" },
+    { file: "Cartel.jpg", name: "Cartel Vandalizado" },
+    { file: "de-carton.jpg", name: "Alimento de Cartón" },
+    { file: "estiercol.jpg", name: "Estiércol de Cerdo" },
+    { file: "granjera.jpg", name: "Granjera" },
+    { file: "granjero.jpg", name: "Granjero" },
+    { file: "nocturno.jpg", name: "Zorro Nocturno" },
+    { file: "toxico.jpg", name: "Zorro Tóxico" },
+    { file: "villano.jpg", name: "Zorro Villano" }
+  ]
 };
 
 // [CONTROL MANUAL] Colores y resplandor de cada frecuencia del radar
@@ -569,10 +688,10 @@ let audioCtx = null;
 let soundEnabled = true;
 
 const ukeNotes = {
-  about:    440.00, // 1.ª cuerda (A4) - Violeta
-  projects: 329.63, // 2.ª cuerda (E4) - Verde
-  process:  261.63, // 3.ª cuerda (C4) - Amarillo
-  contact:  392.00  // 4.ª cuerda (G4) - Rojo
+  about:    440.00,
+  projects: 329.63,
+  process:  261.63,
+  contact:  392.00
 };
 
 function playUkuleleNote(mode) {
@@ -587,7 +706,6 @@ function playUkuleleNote(mode) {
   if (audioCtx.state === "suspended") audioCtx.resume();
 
   const now = audioCtx.currentTime;
-
   const oscMain = audioCtx.createOscillator();
   const oscHarm = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
@@ -596,7 +714,6 @@ function playUkuleleNote(mode) {
 
   oscMain.type = "triangle";
   oscMain.frequency.setValueAtTime(freq, now);
-
   oscHarm.type = "sine";
   oscHarm.frequency.setValueAtTime(freq * 2, now);
 
@@ -699,6 +816,24 @@ const projects = [
     tech: "Unity · C# · Simulation",
     youtubeId: "q9k2FOncWTk",
     watchUrl: "https://youtu.be/q9k2FOncWTk"
+  },
+  {
+    name: "Feed to Win",
+    isCardGame: true,
+    type: { es: "Juego de mesa · Liderazgo, sistemas e ilustración", en: "Card Game · Leadership, Systems & Illustration" },
+    role: {
+      es: "Liderazgo del equipo, directrices del juego, diseño del bucle de alimentación/combate, logo, dorso y 21 cartas en tinta B/N.",
+      en: "Team leadership, creative direction, feeding/combat loop design, logo, card back, and 21 B&W ink cards."
+    },
+    problem: {
+      es: "Definir el concepto jugable manteniendo la estética cartoon inspirada en Fleischer (años 20–30) y equilibrar el cuidado de personajes con el ataque y la defensa.",
+      en: "Defining the core gameplay while keeping a Fleischer-inspired cartoon aesthetic (1920s–30s) and balancing character care against offense and defense."
+    },
+    solution: {
+      es: "Dirección colaborativa con lluvias de ideas y decisiones de cierre: cuidar y alimentar un personaje mientras usas cartas especiales para dañar rivales o protegerte.",
+      en: "Collaborative brainstorming guided by clear directives: care for and feed a character while using special cards to disrupt rivals or protect yourself."
+    },
+    tech: "Game Design · Direction · 22 Assets"
   }
 ];
 
@@ -724,8 +859,8 @@ const copy = {
     tools: "Herramientas y habilidades", advanced: "Avanzado · Núcleo", workflowTool: "Control y flujo",
     secondary: "Secundario · Prototipos", gameDesign: "Sistemas y mecánicas", coreSkill: "Diseño aplicado a código",
     selected: "Selección de trabajos · Señal verde", projectsTitle: "Proyectos destacados",
-    projectsIntro: "Cuatro proyectos con gameplay en YouTube donde detallo mi rol técnico, los retos encontrados y cómo los resolví en código.",
-    projectNote: "Videos reproducidos directamente desde YouTube (ocultos/no listados) para evitar límites de tamaño en GitHub.",
+    projectsIntro: "Cuatro proyectos con gameplay en YouTube y un juego de cartas original con rol técnico, retos y soluciones.",
+    projectNote: "Videos desde YouTube (ocultos/no listados) e ilustraciones originales de Feed to Win cargadas desde la carpeta cartas/.",
     workflow: "Forma de trabajo · Señal amarilla", processTitle: "De la idea al juego",
     processIntro: "Cómo convierto una mecánica en un sistema estable, legible y cómodo para el jugador.",
     step1: "Arquitectura y mecánica", step1p: "Definir la regla central, los estados del jugador y las dependencias del sistema antes de escribir código innecesario.",
@@ -736,9 +871,11 @@ const copy = {
     contactText: "Abierto a roles de Unity/C# Developer, programación de sistemas interactivos y colaboraciones en videojuegos.",
     emailMe: "Escríbeme ↗", copyEmail: "Copiar correo", downloadCV: "Descargar CV ↓",
     asideLabel: "Disponibilidad", asideTitle: "Unity / C# · Sistemas y mecánicas",
-    asideDesc: "Portafolio en GitHub con 4 gameplays en YouTube, CV descargable y selector ES/EN.",
+    asideDesc: "Portafolio en GitHub con 4 gameplays en YouTube, mazo Feed to Win, CV descargable y selector ES/EN.",
     footerText: "Programado con criterio de sistemas e inspirado en EchoMaze.",
-    watch: "Ver en YouTube", copied: "Correo copiado al portapapeles."
+    watch: "Ver en YouTube", openDeck: "Ver mazo (22)", copied: "Correo copiado al portapapeles.",
+    deckSub: "Ilustraciones propias en tinta B/N · Haz clic en una carta para ampliar",
+    tabIdentity: "Logo & Dorso (2)", tabCharacters: "Personajes (6)", tabFoods: "Alimentos (6)", tabSpecials: "Especiales (9)"
   },
   en: {
     eyebrow: "Unity · C# · Interactive systems & mechanics",
@@ -756,8 +893,8 @@ const copy = {
     tools: "Tools & skills", advanced: "Advanced · Core", workflowTool: "Version & workflow",
     secondary: "Secondary · Prototypes", gameDesign: "Systems & mechanics", coreSkill: "Design in code",
     selected: "Selected work · Green signal", projectsTitle: "Featured projects",
-    projectsIntro: "Four projects with YouTube gameplay detailing my technical role, challenges faced, and how I solved them in code.",
-    projectNote: "Videos are embedded from YouTube (unlisted) to avoid GitHub file size limits.",
+    projectsIntro: "Four projects with YouTube gameplay and an original card game with technical role, challenges, and solutions.",
+    projectNote: "Unlisted YouTube embeds plus original Feed to Win illustrations loaded from the cartas/ folder.",
     workflow: "Workflow · Yellow signal", processTitle: "From idea to game",
     processIntro: "How I turn a mechanic into a stable, readable, and comfortable system for the player.",
     step1: "Architecture & mechanic", step1p: "Define the core rule, player states, and system dependencies before writing extra code.",
@@ -768,9 +905,11 @@ const copy = {
     contactText: "Open to Unity/C# Developer roles, interactive systems programming, and game collaborations.",
     emailMe: "Email me ↗", copyEmail: "Copy email", downloadCV: "Download CV ↓",
     asideLabel: "Availability", asideTitle: "Unity / C# · Systems & mechanics",
-    asideDesc: "GitHub portfolio with 4 YouTube gameplays, downloadable CV, and ES/EN toggle.",
+    asideDesc: "GitHub portfolio with 4 YouTube gameplays, Feed to Win deck, downloadable CV, and ES/EN toggle.",
     footerText: "Engineered with systems thinking and inspired by EchoMaze.",
-    watch: "Watch on YouTube", copied: "Email copied to clipboard."
+    watch: "Watch on YouTube", openDeck: "View deck (22)", copied: "Email copied to clipboard.",
+    deckSub: "Original B&W ink art · Click any card to zoom",
+    tabIdentity: "Logo & Back (2)", tabCharacters: "Characters (6)", tabFoods: "Foods (6)", tabSpecials: "Specials (9)"
   }
 };
 
@@ -833,33 +972,95 @@ buttons.forEach(btn => {
 
 function renderProjects() {
   const l = labels[lang];
-  grid.innerHTML = projects.map(p => `
-    <article class="project">
-      <div class="thumb">
-        <iframe
-          src="https://www.youtube.com/embed/${p.youtubeId}?rel=0"
-          title="${p.name}"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-      </div>
-      <div class="project-body">
-        <div class="tag">${p.type[lang]}</div>
-        <h3>${p.name}</h3>
-        <div class="project-notes">
-          <div><b>${l.role}:</b> ${p.role[lang]}</div>
-          <div><b>${l.problem}:</b> ${p.problem[lang]}</div>
-          <div><b>${l.solution}:</b> ${p.solution[lang]}</div>
+  grid.innerHTML = projects.map(p => {
+    const thumbHtml = p.isCardGame
+      ? `
+        <div class="thumb deck-thumb">
+          <div class="deck-fan">
+            <img src="${CARD_DIR}logo.jpg" alt="Logo Feed to Win" loading="lazy">
+            <img src="${CARD_DIR}Betty.jpg" alt="Carta Betty" loading="lazy">
+            <img src="${CARD_DIR}Pogo.jpg" alt="Carta Pogo" loading="lazy">
+            <img src="${CARD_DIR}Feed.jpg" alt="Dorso Feed to Win" loading="lazy">
+          </div>
         </div>
-        <div class="meta">
-          <span>${p.tech}</span>
-          <a href="${p.watchUrl}" target="_blank" rel="noreferrer"><b>${copy[lang].watch} ↗</b></a>
+      `
+      : `
+        <div class="thumb">
+          <iframe
+            src="https://www.youtube.com/embed/${p.youtubeId}?rel=0"
+            title="${p.name}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
         </div>
-      </div>
-    </article>
-  `).join("");
+      `;
+
+    const actionHtml = p.isCardGame
+      ? `<button class="btn sm" type="button" id="openDeckBtn"><b>${copy[lang].openDeck}</b></button>`
+      : `<a href="${p.watchUrl}" target="_blank" rel="noreferrer"><b>${copy[lang].watch} ↗</b></a>`;
+
+    return `
+      <article class="project">
+        ${thumbHtml}
+        <div class="project-body">
+          <div class="tag">${p.type[lang]}</div>
+          <h3>${p.name}</h3>
+          <div class="project-notes">
+            <div><b>${l.role}:</b> ${p.role[lang]}</div>
+            <div><b>${l.problem}:</b> ${p.problem[lang]}</div>
+            <div><b>${l.solution}:</b> ${p.solution[lang]}</div>
+          </div>
+          <div class="meta">
+            <span>${p.tech}</span>
+            ${actionHtml}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  const openDeckBtn = document.getElementById("openDeckBtn");
+  if (openDeckBtn) {
+    openDeckBtn.addEventListener("click", () => {
+      deckModal.classList.add("open");
+      renderDeck("identity");
+    });
+  }
 }
+
+// Galería Feed to Win
+const deckModal = document.getElementById("deckModal");
+const deckGrid = document.getElementById("deckGrid");
+const zoomBackdrop = document.getElementById("zoomBackdrop");
+const zoomImg = document.getElementById("zoomImg");
+
+function renderDeck(category) {
+  document.querySelectorAll(".deck-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.deck === category);
+  });
+  const items = feedToWinDeck[category] || [];
+  deckGrid.innerHTML = items.map(c => `
+    <div class="card-tile" data-src="${CARD_DIR}${c.file}">
+      <img src="${CARD_DIR}${c.file}" alt="${c.name}" loading="lazy">
+      <span>${c.name}</span>
+    </div>
+  `).join("");
+
+  deckGrid.querySelectorAll(".card-tile").forEach(tile => {
+    tile.addEventListener("click", () => {
+      zoomImg.src = tile.dataset.src;
+      zoomBackdrop.classList.add("open");
+    });
+  });
+}
+
+document.querySelectorAll(".deck-tab").forEach(tab => {
+  tab.addEventListener("click", () => renderDeck(tab.dataset.deck));
+});
+document.getElementById("closeDeckBtn").addEventListener("click", () => deckModal.classList.remove("open"));
+deckModal.addEventListener("click", e => { if (e.target === deckModal) deckModal.classList.remove("open"); });
+zoomBackdrop.addEventListener("click", () => zoomBackdrop.classList.remove("open"));
 
 function setLang(next) {
   lang = next;
@@ -890,14 +1091,18 @@ document.getElementById("copyEmailBtn").addEventListener("click", async () => {
   }
 });
 
-// [CONTROL MANUAL] Modal CV de respaldo (por si quieres abrirlo desde otro boton en el futuro)
+// [CONTROL MANUAL] Modal CV de respaldo
 const cvModal = document.getElementById("cvModal");
 document.getElementById("closeCvBtn").addEventListener("click", () => cvModal.classList.remove("open"));
 cvModal.addEventListener("click", e => {
   if (e.target === cvModal) cvModal.classList.remove("open");
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") cvModal.classList.remove("open");
+  if (e.key === "Escape") {
+    cvModal.classList.remove("open");
+    deckModal.classList.remove("open");
+    zoomBackdrop.classList.remove("open");
+  }
 });
 document.getElementById("printCvBtn").addEventListener("click", () => window.print());
 
